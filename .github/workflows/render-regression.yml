@@ -16,7 +16,7 @@ jobs:
       matrix:
         typst: ['0.14.2', '0.15.1', 'latest']
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

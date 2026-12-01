@@ -1,12 +1,14 @@
 # Rendering regressions
 
-Install Typst and `python -m pip install -r tests/requirements.txt`, then run:
+Use Python 3.11+, install Typst and `python -m pip install -r tests/requirements.txt`, then run:
 
 ```sh
 python tests/check.py --typst typst --output /tmp/cv-regression
 ```
 
 The runner tests the checked-out `lib.typ`, not the published preview package.
+It checks that the template import matches the version in `typst.toml` before
+replacing that import with the local library for testing.
 It compiles a focused fixture and the complete template using Typst's bundled
 Libertinus Serif font. It checks compiler warnings, bullet alignment across
 three nesting levels, wrapped text and entry headers, numbered-list content,

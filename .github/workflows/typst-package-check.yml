@@ -23,5 +23,20 @@ jobs:
       - name: Install typst-package-check
         run: cargo install --git https://github.com/typst/package-check.git typst-package-check
 
+      - name: Install Typst
+        uses: typst-community/setup-typst@v4
+
+      # The package checker reads the local cache but never downloads dependencies.
+      - name: Cache template dependencies
+        run: typst compile lib.typ "$RUNNER_TEMP/dependencies.pdf"
+
+      # The checker also lints excluded .typ files, so inspect a clean package
+      # snapshot without repository metadata or the separately tested fixtures.
+      - name: Prepare package sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/package-check"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/package-check"
+          rm -rf "$RUNNER_TEMP/package-check/.github" "$RUNNER_TEMP/package-check/tests"
+
       - name: Run typst-package-check
-        run: typst-package-check check
+        run: typst-package-check check "$RUNNER_TEMP/package-check"

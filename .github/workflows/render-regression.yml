@@ -1,0 +1,29 @@
+name: Typst Render Regression
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        typst: ['0.14.2', '0.15.1', 'latest']
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: ${{ matrix.typst }}
+      - name: Install PDF inspection dependency
+        run: python -m pip install -r tests/requirements.txt
+      - name: Check local template rendering
+        run: python tests/check.py --output "$RUNNER_TEMP/cv-regression"

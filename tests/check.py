@@ -2,13 +2,14 @@
 """Compile with a local library and check warning-free output and list baselines.
 
 Usage: python tests/check.py --typst /path/to/typst [--output /tmp/cv-tests]
-Requires PyMuPDF (pip install pymupdf) for PDF inspection.
+Requires Python 3.11+ and PyMuPDF (pip install pymupdf) for PDF inspection.
 """
 import argparse
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import tomllib
 
 import fitz
 
@@ -24,9 +25,12 @@ out.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(args.library or repo / "lib.typ", out / "lib.typ")
 source = (repo / "tests/regression.typ").read_text().replace('"../lib.typ"', '"lib.typ"')
 (out / "regression.typ").write_text(source)
-source = (repo / "template/main.typ").read_text().replace(
-    '"@preview/pro-academic-cv:0.1.0"', '"lib.typ"'
-).replace(
+package = tomllib.loads((repo / "typst.toml").read_text())["package"]
+package_import = f'"@preview/{package["name"]}:{package["version"]}"'
+source = (repo / "template/main.typ").read_text()
+if source.count(package_import) != 1:
+    raise SystemExit(f"Expected template/main.typ to import {package_import} exactly once")
+source = source.replace(package_import, '"lib.typ"', 1).replace(
     "#show: resume.with(",
     '#show: resume.with(\n  font-settings: (font-family: "Libertinus Serif", '
     'font-size: 10pt, author-font-size: 25pt, lang: "en"),',
